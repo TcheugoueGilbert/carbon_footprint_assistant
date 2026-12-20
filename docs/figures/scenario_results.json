@@ -1,0 +1,108 @@
+{
+ "Typical commuter": {
+  "total_kg_co2e": 4561.3,
+  "breakdown": [
+   {
+    "category": "transport",
+    "kg_co2e": 2304.0,
+    "details": [
+     "car_petrol: 12000.0 km / 1 passenger(s) -> 2304.00 kgCO2e"
+    ]
+   },
+   {
+    "category": "diet",
+    "kg_co2e": 1704.55,
+    "details": [
+     "average diet: 365 day(s) -> 1704.55 kgCO2e"
+    ]
+   },
+   {
+    "category": "energy",
+    "kg_co2e": 407.75,
+    "details": [
+     "grid_electricity: 3500.0 kWh / 2 occupant(s) -> 407.75 kgCO2e"
+    ]
+   },
+   {
+    "category": "waste",
+    "kg_co2e": 145.0,
+    "details": [
+     "250.0 kg landfill waste -> 145.00 kgCO2e"
+    ]
+   }
+  ],
+  "equivalent_trees_to_offset": 217.2
+ },
+ "Frequent flyer": {
+  "total_kg_co2e": 10296.75,
+  "breakdown": [
+   {
+    "category": "transport",
+    "kg_co2e": 6018.0,
+    "details": [
+     "flight_long_haul: 24000.0 km / 1 passenger(s) -> 3600.00 kgCO2e",
+     "flight_short_haul: 6000.0 km / 1 passenger(s) -> 1530.00 kgCO2e",
+     "car_hybrid: 8000.0 km / 1 passenger(s) -> 888.00 kgCO2e"
+    ]
+   },
+   {
+    "category": "diet",
+    "kg_co2e": 2624.35,
+    "details": [
+     "meat_heavy diet: 365 day(s) -> 2624.35 kgCO2e"
+    ]
+   },
+   {
+    "category": "energy",
+    "kg_co2e": 1480.4,
+    "details": [
+     "grid_electricity: 2800.0 kWh / 1 occupant(s) -> 652.40 kgCO2e",
+     "natural_gas: 9000.0 kWh / 2 occupant(s) -> 828.00 kgCO2e"
+    ]
+   },
+   {
+    "category": "waste",
+    "kg_co2e": 174.0,
+    "details": [
+     "300.0 kg landfill waste -> 174.00 kgCO2e"
+    ]
+   }
+  ],
+  "equivalent_trees_to_offset": 490.3
+ },
+ "Low-carbon": {
+  "total_kg_co2e": 1716.52,
+  "breakdown": [
+   {
+    "category": "diet",
+    "kg_co2e": 1054.85,
+    "details": [
+     "vegan diet: 365 day(s) -> 1054.85 kgCO2e"
+    ]
+   },
+   {
+    "category": "transport",
+    "kg_co2e": 456.0,
+    "details": [
+     "train: 6000.0 km / 1 passenger(s) -> 246.00 kgCO2e",
+     "bus: 2000.0 km / 1 passenger(s) -> 210.00 kgCO2e"
+    ]
+   },
+   {
+    "category": "energy",
+    "kg_co2e": 170.87,
+    "details": [
+     "grid_electricity: 2200.0 kWh / 3 occupant(s) -> 170.87 kgCO2e"
+    ]
+   },
+   {
+    "category": "waste",
+    "kg_co2e": 34.8,
+    "details": [
+     "60.0 kg landfill waste -> 34.80 kgCO2e"
+    ]
+   }
+  ],
+  "equivalent_trees_to_offset": 81.7
+ }
+}

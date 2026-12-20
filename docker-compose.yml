@@ -1,0 +1,15 @@
+services:
+  api:
+    build: .
+    ports: ["8000:8000"]
+    env_file: .env
+    restart: unless-stopped
+  # Optional: fully offline LLM. Start with `docker compose --profile local up`
+  # then set DEFAULT_PROVIDER=llama and LLAMA_API_BASE=http://ollama:11434
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["local"]
+    ports: ["11434:11434"]
+    volumes: ["ollama:/root/.ollama"]
+volumes:
+  ollama:

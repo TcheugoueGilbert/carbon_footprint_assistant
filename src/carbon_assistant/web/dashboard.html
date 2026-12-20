@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carbon Footprint Assistant</title>
+<style>
+:root{--bg:#f5f8f5;--card:#fff;--ink:#1c2b22;--mute:#5d6f64;--line:#dbe5dd;--acc:#2e7d4f;--acc2:#1f5a38;
+--c-transport:#2e7d4f;--c-energy:#e0a526;--c-diet:#c2562f;--c-waste:#5b7fa6;}
+@media (prefers-color-scheme:dark){:root{--bg:#101712;--card:#18221b;--ink:#e6efe8;--mute:#9db0a3;--line:#2a3a2f;--acc:#58b97f;--acc2:#8fd6ab;}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:22px 20px 8px;max-width:1100px;margin:auto}h1{margin:0;font-size:24px}header p{margin:4px 0 0;color:var(--mute)}
+main{max-width:1100px;margin:auto;padding:12px 20px 40px}
+.tabs{display:flex;gap:6px;margin:12px 0}.tabs button{background:none;border:1px solid var(--line);color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit}
+.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{margin:0 0 10px;font-size:16px}.row{display:flex;gap:8px;margin:6px 0;align-items:center;flex-wrap:wrap}
+label{font-size:13px;color:var(--mute)}select,input,textarea{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=number]{width:105px}textarea{width:100%;min-height:130px;resize:vertical}
+button.pri{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font:inherit;font-weight:600}
+button.pri:disabled{opacity:.5;cursor:wait}button.sm{background:none;border:1px dashed var(--line);color:var(--acc2);border-radius:8px;padding:5px 10px;cursor:pointer;font:inherit}
+button.x{background:none;border:0;color:var(--mute);cursor:pointer;font-size:18px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.kpi{border:1px solid var(--line);border-radius:10px;padding:10px}
+.kpi b{display:block;font-size:22px}.kpi span{color:var(--mute);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute)}.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+.err{color:#b3261e;background:#fdecea;border-radius:8px;padding:8px 10px;margin-top:8px;font-size:13px}@media(prefers-color-scheme:dark){.err{background:#3a1d1a;color:#ffb4ab}}
+.expl{white-space:pre-wrap;font-size:14px}.hide{display:none}.mut{color:var(--mute);font-size:13px}
+details{margin-top:8px}summary{cursor:pointer;color:var(--acc2)}
+</style>
+</head>
+<body>
+<header><h1>🌍 Carbon Footprint Assistant</h1>
+<p>Deterministic emissions engine + pluggable LLM. Every number is traceable to a documented factor.</p></header>
+<main>
+<div class="tabs" id="tabs">
+<button data-t="calc" class="on">Calculator</button><button data-t="ai">AI assistant</button><button data-t="ref">Emission factors</button></div>
+
+<section id="t-calc" class="grid">
+ <div class="card"><h2>Your activities (per year)</h2>
+  <div id="tr"></div><button class="sm" id="addTr">+ transport</button>
+  <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
+  <div id="en"></div><button class="sm" id="addEn">+ energy</button>
+  <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
+  <div class="row"><label>Diet</label><select id="diet"><option value="">— none —</option></select>
+   <label>days</label><input type="number" id="dietDays" value="365" min="1" max="3660"></div>
+  <div class="row"><label>Landfill waste (kg)</label><input type="number" id="waste" min="0" placeholder="0"></div>
+  <div class="row"><button class="pri" id="go">Calculate</button></div><div id="err1"></div></div>
+ <div class="card" id="res1"><p class="mut">Fill the form and press <b>Calculate</b>. This tab never calls an LLM.</p></div>
+</section>
+
+<section id="t-ai" class="grid hide">
+ <div class="card"><h2>Describe your lifestyle</h2>
+  <textarea id="txt">I drive about 12,000 km a year in a petrol car, mostly alone, eat a pretty average diet, and my apartment uses about 3,500 kWh of grid electricity a year for 2 people.</textarea>
+  <div class="row"><label>Provider</label><select id="prov"><option value="">server default</option></select>
+  <button class="pri" id="goAi">Analyze</button></div><div id="err2"></div>
+  <p class="mut">Needs an API key (or a local Llama server) configured on the server.</p></div>
+ <div class="card" id="res2"><p class="mut">The LLM extracts structured data, the calculator does the math, the LLM explains it.</p></div>
+</section>
+
+<section id="t-ref" class="hide"><div class="card"><h2>Emission factors in use</h2><div id="fac"></div>
+<p class="mut">Illustrative averages for educational estimates — not audit-grade accounting.</p></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s), COL={transport:'var(--c-transport)',energy:'var(--c-energy)',diet:'var(--c-diet)',waste:'var(--c-waste)'};
+let F=null;
+const fmt=n=>Number(n).toLocaleString(undefined,{maximumFractionDigits:1});
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ ['calc','ai','ref'].forEach(t=>$('#t-'+t).classList.toggle('hide',t!==b.dataset.t));});
+function opts(keys){return keys.map(k=>`<option value="${k}">${k.replace(/_/g,' ')}</option>`).join('')}
+function addTr(m,d,p){const r=document.createElement('div');r.className='row';
+ r.innerHTML=`<select class="m">${opts(Object.keys(F.transport_kg_per_km))}</select><input class="d" type="number" min="1" placeholder="km / year"><input class="p" type="number" min="1" value="1" title="passengers" style="width:70px"><label>pax</label><button class="x">×</button>`;
+ if(m)r.querySelector('.m').value=m;if(d)r.querySelector('.d').value=d;if(p)r.querySelector('.p').value=p;
+ r.querySelector('.x').onclick=()=>r.remove();$('#tr').appendChild(r)}
+function addEn(s,k,h){const r=document.createElement('div');r.className='row';
+ r.innerHTML=`<select class="s">${opts(Object.keys(F.energy_kg_per_kwh))}</select><input class="k" type="number" min="1" placeholder="kWh / year"><input class="h" type="number" min="1" value="1" title="household size" style="width:70px"><label>people</label><button class="x">×</button>`;
+ if(s)r.querySelector('.s').value=s;if(k)r.querySelector('.k').value=k;if(h)r.querySelector('.h').value=h;
+ r.querySelector('.x').onclick=()=>r.remove();$('#en').appendChild(r)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function donut(b,total){let a=-Math.PI/2,out='';const R=70,r=44,cx=90,cy=90;
+ b.forEach(x=>{const f=x.kg_co2e/total,e=a+f*2*Math.PI;if(f>=.9999){out+=`<circle cx="${cx}" cy="${cy}" r="${(R+r)/2}" fill="none" stroke="${COL[x.category]}" stroke-width="${R-r}"/>`}
+ else{const p=(rad,ang)=>[cx+rad*Math.cos(ang),cy+rad*Math.sin(ang)],l=f>.5?1:0,[x1,y1]=p(R,a),[x2,y2]=p(R,e),[x3,y3]=p(r,e),[x4,y4]=p(r,a);
+ out+=`<path d="M${x1} ${y1}A${R} ${R} 0 ${l} 1 ${x2} ${y2}L${x3} ${y3}A${r} ${r} 0 ${l} 0 ${x4} ${y4}Z" fill="${COL[x.category]}"/>`}a=e});
+ return `<svg viewBox="0 0 180 180" width="170" role="img" aria-label="Breakdown">${out}<text x="90" y="88" text-anchor="middle" font-size="13" fill="var(--mute)">kgCO₂e</text><text x="90" y="106" text-anchor="middle" font-size="16" font-weight="700" fill="var(--ink)">${fmt(total)}</text></svg>`}
+function bench(total){const items=[['You',total,'var(--acc)'],['Global average',F.global_average_annual_footprint_kg,'#999'],['Paris 2030 target',F.paris_2030_target_kg,'#5b7fa6']];
+ const mx=Math.max(...items.map(i=>i[1]))*1.05;return `<svg viewBox="0 0 420 ${items.length*34+6}" width="100%" role="img" aria-label="Benchmarks">`+items.map((i,k)=>`<text x="0" y="${k*34+18}" font-size="12" fill="var(--mute)">${i[0]}</text><rect x="120" y="${k*34+5}" width="${Math.max(2,i[1]/mx*230)}" height="18" rx="3" fill="${i[2]}"/><text x="${125+i[1]/mx*230}" y="${k*34+19}" font-size="12" fill="var(--ink)">${fmt(i[1])}</text>`).join('')+`</svg>`}
+function render(el,res,expl){const pct={};res.breakdown.forEach(b=>pct[b.category]=(100*b.kg_co2e/res.total_kg_co2e));
+ el.innerHTML=`<div class="kpis"><div class="kpi"><b>${fmt(res.total_kg_co2e)}</b><span>kgCO₂e / year</span></div>
+ <div class="kpi"><b>${fmt(res.total_kg_co2e/F.global_average_annual_footprint_kg*100)}%</b><span>of global average</span></div>
+ <div class="kpi"><b>${fmt(res.equivalent_trees_to_offset)}</b><span>trees to offset</span></div></div>
+ <div class="row" style="align-items:flex-start;flex-wrap:nowrap">${donut(res.breakdown,res.total_kg_co2e)}<div style="flex:1;min-width:0">${bench(res.total_kg_co2e)}</div></div>
+ <div class="legend">${res.breakdown.map(b=>`<span><i class="sw" style="background:${COL[b.category]}"></i>${b.category} ${fmt(pct[b.category])}%</span>`).join('')}</div>
+ <table style="margin-top:10px"><tr><th>Category</th><th class="n">kgCO₂e</th><th class="n">Share</th></tr>${res.breakdown.map(b=>`<tr><td>${b.category}</td><td class="n">${fmt(b.kg_co2e)}</td><td class="n">${fmt(pct[b.category])}%</td></tr>`).join('')}</table>
+ <details><summary>Audit trail</summary>${res.breakdown.map(b=>`<p class="mut"><b>${b.category}</b><br>${b.details.map(esc).join('<br>')}</p>`).join('')}</details>
+ ${expl?`<h2 style="margin-top:14px">Advice</h2><div class="expl">${esc(expl)}</div>`:''}`}
+async function post(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));if(!r.ok){let d=j.detail;if(Array.isArray(d))d=d.map(x=>x.loc.slice(1).join('.')+': '+x.msg).join('; ');throw new Error(d||('HTTP '+r.status))}return j}
+$('#go').onclick=async()=>{$('#err1').innerHTML='';const body={transport:[],energy:[]};
+ document.querySelectorAll('#tr .row').forEach(r=>{const d=+r.querySelector('.d').value;if(d>0)body.transport.push({mode:r.querySelector('.m').value,distance_km:d,passengers:+r.querySelector('.p').value||1})});
+ document.querySelectorAll('#en .row').forEach(r=>{const k=+r.querySelector('.k').value;if(k>0)body.energy.push({source:r.querySelector('.s').value,amount_kwh:k,household_size:+r.querySelector('.h').value||1})});
+ if($('#diet').value)body.diet={diet_type:$('#diet').value,days:+$('#dietDays').value||365};
+ if(+$('#waste').value>0)body.waste={kg_landfill:+$('#waste').value};
+ try{render($('#res1'),await post('/calculate',body))}catch(e){$('#err1').innerHTML=`<div class="err">${esc(e.message)}</div>`}};
+$('#goAi').onclick=async()=>{$('#err2').innerHTML='';const b=$('#goAi');b.disabled=true;b.textContent='Analyzing…';
+ try{const j=await post('/assistant/analyze',{text:$('#txt').value,provider:$('#prov').value||null});render($('#res2'),j.result,j.explanation)}
+ catch(e){$('#err2').innerHTML=`<div class="err">${esc(e.message)}</div>`}finally{b.disabled=false;b.textContent='Analyze'}};
+function facTable(t,o,u){return `<h3 style="margin:14px 0 4px;font-size:14px">${t} <span class="mut">(${u})</span></h3><table>${Object.entries(o).map(([k,v])=>`<tr><td>${k.replace(/_/g,' ')}</td><td class="n">${v}</td></tr>`).join('')}</table>`}
+(async()=>{F=await (await fetch('/factors')).json();
+ $('#diet').innerHTML+=opts(Object.keys(F.diet_kg_per_day));addTr('car_petrol',12000,1);addEn('grid_electricity',3500,2);
+ $('#addTr').onclick=()=>addTr();$('#addEn').onclick=()=>addEn();
+ const P=await (await fetch('/providers')).json();$('#prov').innerHTML+=P.available.map(p=>`<option>${p}</option>`).join('');
+ $('#fac').innerHTML=facTable('Transport',F.transport_kg_per_km,'kgCO₂e per passenger-km')+facTable('Energy',F.energy_kg_per_kwh,'kgCO₂e per kWh')+facTable('Diet',F.diet_kg_per_day,'kgCO₂e per day')+
+ `<h3 style="margin:14px 0 4px;font-size:14px">Other</h3><table><tr><td>waste (landfill)</td><td class="n">${F.waste_kg_per_kg_landfill} kg/kg</td></tr><tr><td>tree absorption</td><td class="n">${F.kg_co2_absorbed_per_tree_per_year} kg/yr</td></tr><tr><td>global average</td><td class="n">${fmt(F.global_average_annual_footprint_kg)} kg/yr</td></tr><tr><td>Paris 2030 target</td><td class="n">${fmt(F.paris_2030_target_kg)} kg/yr</td></tr></table>`})();
+</script>
+</body></html>
